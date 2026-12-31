@@ -323,6 +323,28 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Background music from the phone. A new pick replaces the old one. */
+    fun addMusic(uri: Uri, title: String) {
+        mutateProject { project ->
+            val length = project.tracks.firstOrNull { it.type == TrackType.MAIN_VIDEO }
+                ?.clips?.sumOf { it.durationMs } ?: 0L
+            val music = TimelineClip(
+                label = title,
+                uriString = uri.toString(),
+                trackType = TrackType.AUDIO,
+                startMs = 0L,
+                durationMs = length.coerceAtLeast(1000L),
+                textFontKey = "music"
+            )
+            _uiState.update { it.copy(selectedTrackType = TrackType.AUDIO, selectedClipId = music.id, statusMessage = "Music added") }
+            project.copy(
+                tracks = project.tracks.map { t ->
+                    if (t.type == TrackType.AUDIO) t.copy(clips = t.clips.filterNot { it.textFontKey == "music" } + music) else t
+                }
+            )
+        }
+    }
+
     fun addAudioClip(title: String) {
         mutateProject { project ->
             val newClip = TimelineClip(
@@ -421,7 +443,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         mutateProject { project ->
             project.copy(
                 tracks = project.tracks.map { t ->
-                    if (t.type == clip.trackType) t.copy(clips = t.clips + copy) else t
+                    if (t.type == clip.trackType) t.copy(clips = insertAfter(t, clip.id, copy)) else t
                 }
             )
         }
@@ -450,7 +472,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         mutateProject { project ->
             project.copy(
                 tracks = project.tracks.map { t ->
-                    if (t.type == clip.trackType) t.copy(clips = t.clips + freeze) else t
+                    if (t.type == clip.trackType) t.copy(clips = insertAfter(t, clip.id, freeze)) else t
                 }
             )
         }
@@ -465,7 +487,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             uriString = clip.uriString,
             trackType = TrackType.AUDIO,
             startMs = clip.startMs,
-            durationMs = clip.durationMs
+            durationMs = clip.durationMs,
+            textFontKey = "extracted"
         )
         mutateProject { project ->
             project.copy(
@@ -637,6 +660,15 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.update { it.copy(autoSavedBadge = true) }
             refreshProjects()
         }
+    }
+
+    /** Places [added] right after the source clip; on the main track later clips move along. */
+    private fun insertAfter(track: com.leemcut.app.data.Track, afterId: String, added: TimelineClip): List<TimelineClip> {
+        val list = track.clips.toMutableList()
+        list.add(list.indexOfFirst { it.id == afterId } + 1, added)
+        if (track.type != TrackType.MAIN_VIDEO) return list
+        var cursor = 0L
+        return list.map { c -> c.copy(startMs = cursor).also { cursor += c.durationMs } }
     }
 
     private fun compactClips(clips: List<TimelineClip>): List<TimelineClip> {

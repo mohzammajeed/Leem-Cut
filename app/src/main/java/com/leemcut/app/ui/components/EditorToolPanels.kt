@@ -1,5 +1,8 @@
 package com.leemcut.app.ui.components
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -288,6 +291,20 @@ fun EditorToolPanel(
                 }
 
                 EditorToolTab.EFFECT -> {
+                    Text("Transition (fade in)", style = MaterialTheme.typography.labelMedium, color = LeemColors.TextMuted)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            com.leemcut.app.data.TransitionType.NONE,
+                            com.leemcut.app.data.TransitionType.FADE_BLACK,
+                            com.leemcut.app.data.TransitionType.FADE_WHITE
+                        ).forEach { type ->
+                            FilterChip(
+                                selected = selectedClip?.transition == type,
+                                onClick = { viewModel.updateTransition(type) },
+                                label = { Text(type.label, fontSize = 11.sp) }
+                            )
+                        }
+                    }
                     val clip = selectedClip
                     if (clip == null) {
                         HintText("Select a clip to apply OpenGL GPU effects.")
@@ -377,6 +394,18 @@ fun EditorToolPanel(
                 }
 
                 EditorToolTab.AUDIO -> {
+                    val musicPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                        if (uri != null) {
+                            runCatching {
+                                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            viewModel.addMusic(uri, "Music")
+                        }
+                    }
+                    Button(onClick = { musicPicker.launch(arrayOf("audio/*")) }) {
+                        Text("🎵 Add music from phone")
+                    }
+                    Spacer(Modifier.height(8.dp))
                     Text("On-Demand Audio Packs (cached locally)", style = MaterialTheme.typography.labelMedium, color = LeemColors.TextMuted)
                     Spacer(Modifier.height(6.dp))
                     RemoteAssetCache.starterAudioLibrary.forEach { item ->

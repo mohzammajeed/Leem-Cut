@@ -1,5 +1,6 @@
 package com.leemcut.app.ui.screens
 
+import androidx.compose.material.icons.filled.AutoAwesome
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -649,16 +650,16 @@ fun EditorScreen(
         // Bottom CapCut-style Tool Strip
         val tools = listOf(
             Triple(EditorToolTab.EDIT, Icons.Default.ContentCut, stringResource(R.string.home_tab_edit)),
-            Triple(EditorToolTab.SPEED, Icons.Default.Speed, stringResource(R.string.editor_speed)),
-            Triple(EditorToolTab.TRANSFORM, Icons.Default.Transform, stringResource(R.string.editor_transform)),
-            Triple(EditorToolTab.KEYFRAME, Icons.Default.Diamond, stringResource(R.string.editor_keyframes)),
-            Triple(EditorToolTab.FILTER, Icons.Default.FilterBAndW, stringResource(R.string.editor_filters)),
-            Triple(EditorToolTab.ADJUST, Icons.Default.Tune, stringResource(R.string.editor_adjust)),
-            Triple(EditorToolTab.EFFECT, Icons.Default.AutoFixHigh, stringResource(R.string.editor_effects)),
+            Triple(EditorToolTab.AUDIO, Icons.Default.Audiotrack, stringResource(R.string.editor_audio)),
             Triple(EditorToolTab.TEXT, Icons.Default.TextFields, stringResource(R.string.editor_text)),
             Triple(EditorToolTab.STICKER, Icons.Default.EmojiEmotions, stringResource(R.string.editor_stickers)),
-            Triple(EditorToolTab.AUDIO, Icons.Default.Audiotrack, stringResource(R.string.editor_audio)),
-            Triple(EditorToolTab.RATIO, Icons.Default.AspectRatio, stringResource(R.string.editor_ratio))
+            Triple(EditorToolTab.EFFECT, Icons.Default.AutoFixHigh, stringResource(R.string.editor_effects)),
+            Triple(EditorToolTab.FILTER, Icons.Default.FilterBAndW, stringResource(R.string.editor_filters)),
+            Triple(EditorToolTab.ADJUST, Icons.Default.Tune, stringResource(R.string.editor_adjust)),
+            Triple(EditorToolTab.RATIO, Icons.Default.AspectRatio, stringResource(R.string.editor_ratio)),
+            Triple(EditorToolTab.SPEED, Icons.Default.Speed, stringResource(R.string.editor_speed)),
+            Triple(EditorToolTab.TRANSFORM, Icons.Default.Transform, stringResource(R.string.editor_transform)),
+            Triple(EditorToolTab.KEYFRAME, Icons.Default.Diamond, stringResource(R.string.editor_keyframes))
         )
         LazyRow(
             modifier = Modifier
@@ -689,6 +690,20 @@ fun EditorScreen(
                         fontSize = 10.sp,
                         color = if (active) LeemColors.Mint else LeemColors.TextMuted
                     )
+                }
+            }
+            // Planned tools: visible so the layout is complete, clearly marked as not working yet.
+            items(listOf("Overlay", "Captions", "Voiceover", "Cutout", "Chroma key", "Crop", "Stabilize", "Background", "AI tools")) { name ->
+                Column(
+                    modifier = Modifier
+                        .clickable { Toast.makeText(context, "$name: coming soon", Toast.LENGTH_SHORT).show() }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = name, tint = LeemColors.TextMuted, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.height(2.dp))
+                    Text(name, fontSize = 10.sp, color = LeemColors.TextMuted)
+                    Text("Soon", fontSize = 8.sp, color = LeemColors.Amber)
                 }
             }
         }

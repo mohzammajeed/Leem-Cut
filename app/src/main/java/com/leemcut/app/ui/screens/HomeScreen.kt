@@ -385,6 +385,32 @@ private fun EditHomeTab(
             }
         }
 
+        // Quick tools grid (not working yet)
+        item {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    listOf("Auto cut", "Captions", "Remove BG"),
+                    listOf("Retouch", "Teleprompter", "Photo editor")
+                ).forEach { row ->
+                    androidx.compose.foundation.layout.Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                    ) {
+                        row.forEach { name ->
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = { android.widget.Toast.makeText(context, "$name: coming soon", android.widget.Toast.LENGTH_SHORT).show() },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)
+                            ) {
+                                Text("$name\nSoon", fontSize = 10.sp, color = LeemColors.TextMuted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Trending Templates Strip
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
