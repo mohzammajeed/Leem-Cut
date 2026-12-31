@@ -1,0 +1,62 @@
+name: Build LeemCut APK
+
+# Builds the Android app from LeemCut-source.zip.
+# Runs automatically when the source zip changes, or manually from the Actions tab.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'LeemCut-source.zip'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract Android project from source zip
+        run: |
+          unzip -q LeemCut-source.zip -d .
+          chmod +x LeemCut/gradlew
+          test -f LeemCut/gradlew && echo "Project extracted OK"
+
+      - name: Build release APK (signed with keystore)
+        working-directory: LeemCut
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Build debug APK (fallback)
+        working-directory: LeemCut
+        continue-on-error: true
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Collect APK files
+        run: |
+          mkdir -p artifacts
+          find LeemCut/app/build/outputs/apk -name "*.apk" -exec cp {} artifacts/ \;
+          echo "=== APKs produced ==="
+          ls -lh artifacts/
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: LeemCut-APK
+          path: artifacts/*.apk
+          if-no-files-found: error
