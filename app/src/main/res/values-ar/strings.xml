@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ليم كات</string>
+    <string name="tagline">مجاني 100% • بدون علامة مائية • لا يوجد برو</string>
+    <string name="choose_language">اختر لغتك</string>
+    <string name="choose_language_sub">يمكنك تغيير اللغة في أي وقت من الإعدادات</string>
+    <string name="continue_btn">متابعة</string>
+
+    <string name="home_new_project">مشروع جديد</string>
+    <string name="home_support_us">ادعمنا</string>
+    <string name="home_tab_edit">تعديل</string>
+    <string name="home_tab_templates">القوالب</string>
+    <string name="home_tab_drafts">المسودات</string>
+    <string name="home_search_templates">ابحث في القوالب...</string>
+    <string name="home_trending">القوالب الرائجة</string>
+    <string name="home_projects">المشاريع</string>
+    <string name="home_no_projects">لا توجد مشاريع بعد. اضغط على مشروع جديد للبدء.</string>
+    <string name="home_no_drafts">ستظهر المسودات المحفوظة تلقائياً هنا.</string>
+    <string name="home_rename">إعادة تسمية</string>
+    <string name="home_duplicate">تكرار</string>
+    <string name="home_delete">حذف</string>
+    <string name="home_language">اللغة</string>
+    <string name="home_use_template">استخدام القالب</string>
+
+    <string name="editor_export">تصدير</string>
+    <string name="editor_undo">تراجع</string>
+    <string name="editor_redo">إعادة</string>
+    <string name="editor_split">تقسيم</string>
+    <string name="editor_trim">قص</string>
+    <string name="editor_delete">حذف</string>
+    <string name="editor_duplicate">تكرار</string>
+    <string name="editor_replace">استبدال</string>
+    <string name="editor_reverse">عكس</string>
+    <string name="editor_freeze">تجميد</string>
+    <string name="editor_extract_audio">استخراج الصوت</string>
+    <string name="editor_mute">كتم</string>
+    <string name="editor_unmute">إلغاء الكتم</string>
+    <string name="editor_speed">السرعة</string>
+    <string name="editor_transform">تحويل</string>
+    <string name="editor_keyframes">إطارات مفتاحية</string>
+    <string name="editor_filters">الفلاتر</string>
+    <string name="editor_adjust">ضبط</string>
+    <string name="editor_effects">التأثيرات</string>
+    <string name="editor_text">نص</string>
+    <string name="editor_stickers">ملصقات</string>
+    <string name="editor_audio">صوت</string>
+    <string name="editor_overlay">طبقة</string>
+    <string name="editor_ratio">الأبعاد</string>
+    <string name="editor_snap">محاذاة</string>
+    <string name="editor_magnetic">مغناطيسي</string>
+    <string name="editor_auto_saved">تم حفظ المسودة</string>
+
+    <string name="adj_brightness">السطوع</string>
+    <string name="adj_contrast">التباين</string>
+    <string name="adj_saturation">التشبع</string>
+    <string name="adj_exposure">التعريض</string>
+    <string name="adj_highlights">الإبرازات</string>
+    <string name="adj_shadows">الظلال</string>
+    <string name="adj_temperature">الحرارة</string>
+    <string name="adj_vignette">تظليل</string>
+    <string name="adj_sharpen">الحدة</string>
+    <string name="adj_hue">تدرج اللون</string>
+    <string name="adj_fade">تلاشي</string>
+    <string name="adj_reset">إعادة ضبط</string>
+
+    <string name="export_title">تصدير الفيديو</string>
+    <string name="export_resolution">الدقة</string>
+    <string name="export_fps">معدل الإطارات</string>
+    <string name="export_start">بدء التصدير</string>
+    <string name="export_no_watermark">بدون علامة مائية • مجاني للأبد</string>
+    <string name="export_done">اكتمل التصدير!</string>
+    <string name="export_share">مشاركة الفيديو</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+</resources>

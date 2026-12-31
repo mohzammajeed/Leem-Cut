@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">লিমকাট</string>
+    <string name="tagline">১০০% ফ্রি • ওয়াটারমার্ক ছাড়া • কোনো প্রো নেই</string>
+    <string name="choose_language">আপনার ভাষা নির্বাচন করুন</string>
+    <string name="choose_language_sub">আপনি সেটিংস থেকে যেকোনো সময় এটি পরিবর্তন করতে পারবেন</string>
+    <string name="continue_btn">চালিয়ে যান</string>
+
+    <string name="home_new_project">নতুন প্রজেক্ট</string>
+    <string name="home_support_us">আমাদের সহায়তা করুন</string>
+    <string name="home_tab_edit">এডিট</string>
+    <string name="home_tab_templates">টেমপ্লেট</string>
+    <string name="home_tab_drafts">ড্রাফট</string>
+    <string name="home_search_templates">টেমপ্লেট খুঁজুন...</string>
+    <string name="home_trending">ট্রেন্ডিং টেমপ্লেট</string>
+    <string name="home_projects">প্রজেক্টসমূহ</string>
+    <string name="home_no_projects">এখনও কোনো প্রজেক্ট নেই। শুরু করতে নতুন প্রজেক্টে ট্যাপ করুন।</string>
+    <string name="home_no_drafts">অটো-সেভ করা ড্রাফট এখানে দেখাবে।</string>
+    <string name="home_rename">নাম পরিবর্তন</string>
+    <string name="home_duplicate">ডুপ্লিকেট</string>
+    <string name="home_delete">মুছে ফেলুন</string>
+    <string name="home_language">ভাষা</string>
+    <string name="home_use_template">টেমপ্লেট ব্যবহার করুন</string>
+
+    <string name="editor_export">এক্সপোর্ট</string>
+    <string name="editor_undo">পূর্বাবস্থা</string>
+    <string name="editor_redo">পুনরায়</string>
+    <string name="editor_split">স্প্লিট</string>
+    <string name="editor_trim">ট্রিম</string>
+    <string name="editor_delete">মুছুন</string>
+    <string name="editor_duplicate">কপি</string>
+    <string name="editor_replace">বদলান</string>
+    <string name="editor_reverse">রিভার্স</string>
+    <string name="editor_freeze">ফ্রিজ</string>
+    <string name="editor_extract_audio">অডিও আলাদা</string>
+    <string name="editor_mute">মিউট</string>
+    <string name="editor_unmute">আনমিউট</string>
+    <string name="editor_speed">গতি</string>
+    <string name="editor_transform">ট্রান্সফর্ম</string>
+    <string name="editor_keyframes">কিফ্রেম</string>
+    <string name="editor_filters">ফিল্টার</string>
+    <string name="editor_adjust">অ্যাডজাস্ট</string>
+    <string name="editor_effects">ইফেক্ট</string>
+    <string name="editor_text">টেক্সট</string>
+    <string name="editor_stickers">স্টিকার</string>
+    <string name="editor_audio">অডিও</string>
+    <string name="editor_overlay">ওভারলে</string>
+    <string name="editor_ratio">অনুপাত</string>
+    <string name="editor_snap">স্ন্যাপ</string>
+    <string name="editor_magnetic">ম্যাগনেটিক</string>
+    <string name="editor_auto_saved">ড্রাফট সেভ হয়েছে</string>
+
+    <string name="adj_brightness">উজ্জ্বলতা</string>
+    <string name="adj_contrast">কনট্রাস্ট</string>
+    <string name="adj_saturation">স্যাচুরেশন</string>
+    <string name="adj_exposure">এক্সপোজার</string>
+    <string name="adj_highlights">হাইলাইট</string>
+    <string name="adj_shadows">শ্যাডো</string>
+    <string name="adj_temperature">তাপমাত্রা</string>
+    <string name="adj_vignette">ভিনেট</string>
+    <string name="adj_sharpen">শার্পেন</string>
+    <string name="adj_hue">হিউ</string>
+    <string name="adj_fade">ফেড</string>
+    <string name="adj_reset">সব রিসেট করুন</string>
+
+    <string name="export_title">ভিডিও এক্সপোর্ট করুন</string>
+    <string name="export_resolution">রেজোলিউশন</string>
+    <string name="export_fps">ফ্রেম রেট</string>
+    <string name="export_start">এক্সপোর্ট শুরু করুন</string>
+    <string name="export_no_watermark">ওয়াটারমার্ক ছাড়া • চিরদিন ফ্রি</string>
+    <string name="export_done">এক্সপোর্ট সম্পন্ন হয়েছে!</string>
+    <string name="export_share">শেয়ার করুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="save">সেভ</string>
+</resources>

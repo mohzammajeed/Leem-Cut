@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LeemCut</string>
+    <string name="tagline">100% Free • No Watermark • No Pro</string>
+    <string name="choose_language">Choose Your Language</string>
+    <string name="choose_language_sub">You can change this anytime from settings</string>
+    <string name="continue_btn">Continue</string>
+
+    <string name="home_new_project">New Project</string>
+    <string name="home_support_us">Support us</string>
+    <string name="home_tab_edit">Edit</string>
+    <string name="home_tab_templates">Templates</string>
+    <string name="home_tab_drafts">Drafts</string>
+    <string name="home_search_templates">Search templates...</string>
+    <string name="home_trending">Trending Templates</string>
+    <string name="home_projects">Projects</string>
+    <string name="home_no_projects">No projects yet. Tap New Project to start editing.</string>
+    <string name="home_no_drafts">Auto-saved drafts will appear here.</string>
+    <string name="home_rename">Rename</string>
+    <string name="home_duplicate">Duplicate</string>
+    <string name="home_delete">Delete</string>
+    <string name="home_language">Language</string>
+    <string name="home_use_template">Use Template</string>
+
+    <string name="editor_export">Export</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_split">Split</string>
+    <string name="editor_trim">Trim</string>
+    <string name="editor_delete">Delete</string>
+    <string name="editor_duplicate">Duplicate</string>
+    <string name="editor_replace">Replace</string>
+    <string name="editor_reverse">Reverse</string>
+    <string name="editor_freeze">Freeze</string>
+    <string name="editor_extract_audio">Extract Audio</string>
+    <string name="editor_mute">Mute</string>
+    <string name="editor_unmute">Unmute</string>
+    <string name="editor_speed">Speed</string>
+    <string name="editor_transform">Transform</string>
+    <string name="editor_keyframes">Keyframes</string>
+    <string name="editor_filters">Filters</string>
+    <string name="editor_adjust">Adjust</string>
+    <string name="editor_effects">Effects</string>
+    <string name="editor_text">Text</string>
+    <string name="editor_stickers">Stickers</string>
+    <string name="editor_audio">Audio</string>
+    <string name="editor_overlay">Overlay</string>
+    <string name="editor_ratio">Ratio</string>
+    <string name="editor_snap">Snap</string>
+    <string name="editor_magnetic">Magnetic</string>
+    <string name="editor_auto_saved">Draft auto-saved</string>
+
+    <string name="adj_brightness">Brightness</string>
+    <string name="adj_contrast">Contrast</string>
+    <string name="adj_saturation">Saturation</string>
+    <string name="adj_exposure">Exposure</string>
+    <string name="adj_highlights">Highlights</string>
+    <string name="adj_shadows">Shadows</string>
+    <string name="adj_temperature">Temperature</string>
+    <string name="adj_vignette">Vignette</string>
+    <string name="adj_sharpen">Sharpen</string>
+    <string name="adj_hue">Hue</string>
+    <string name="adj_fade">Fade</string>
+    <string name="adj_reset">Reset All</string>
+
+    <string name="export_title">Export Video</string>
+    <string name="export_resolution">Resolution</string>
+    <string name="export_fps">Frame Rate</string>
+    <string name="export_start">Start Export</string>
+    <string name="export_no_watermark">Zero watermark • Free forever</string>
+    <string name="export_done">Export completed!</string>
+    <string name="export_share">Share Video</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+</resources>
