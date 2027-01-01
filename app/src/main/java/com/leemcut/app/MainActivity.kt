@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
             var currentRoute by remember(hasPicked) {
                 mutableStateOf(if (hasPicked) AppRoute.HOME else AppRoute.LANGUAGE)
             }
+            var pendingTemplate by remember { mutableStateOf<com.leemcut.app.data.TemplateItem?>(null) }
             val editorViewModel: EditorViewModel = viewModel()
             val projects by editorViewModel.projects.collectAsState()
             val templates by editorViewModel.templates.collectAsState()
@@ -81,9 +82,8 @@ class MainActivity : AppCompatActivity() {
                                 currentRoute = AppRoute.EDITOR
                             },
                             onUseTemplate = { tpl ->
-                                editorViewModel.createFromTemplate(tpl) {
-                                    currentRoute = AppRoute.EDITOR
-                                }
+                                pendingTemplate = tpl
+                                currentRoute = AppRoute.MEDIA_PICKER_NEW
                             },
                             onRenameProject = { id, name -> editorViewModel.renameProject(id, name) },
                             onDuplicateProject = { id -> editorViewModel.duplicateProject(id) },
@@ -97,24 +97,37 @@ class MainActivity : AppCompatActivity() {
                         AssetsScreen(
                             onBack = { currentRoute = AppRoute.HOME },
                             onUseTemplate = { tpl ->
-                                editorViewModel.createFromTemplate(tpl) {
-                                    currentRoute = AppRoute.EDITOR
-                                }
+                                pendingTemplate = tpl
+                                currentRoute = AppRoute.MEDIA_PICKER_NEW
                             }
                         )
                     }
 
                     AppRoute.MEDIA_PICKER_NEW -> {
-                        BackHandler { currentRoute = AppRoute.HOME }
+                        BackHandler {
+                            pendingTemplate = null
+                            currentRoute = AppRoute.HOME
+                        }
                         MediaPickerScreen(
-                            title = "Select Photos & Videos",
-                            onBack = { currentRoute = AppRoute.HOME },
+                            title = pendingTemplate?.let { "Pick Media for ${it.title}" } ?: "Select Photos & Videos",
+                            onBack = {
+                                pendingTemplate = null
+                                currentRoute = AppRoute.HOME
+                            },
                             onConfirmSelection = { selectedMedia ->
-                                editorViewModel.createProjectWithMedia(
-                                    name = "Project ${projects.size + 1}",
-                                    items = selectedMedia
-                                ) {
-                                    currentRoute = AppRoute.EDITOR
+                                val tpl = pendingTemplate
+                                if (tpl != null) {
+                                    pendingTemplate = null
+                                    editorViewModel.createFromTemplateWithMedia(tpl, selectedMedia) {
+                                        currentRoute = AppRoute.EDITOR
+                                    }
+                                } else {
+                                    editorViewModel.createProjectWithMedia(
+                                        name = "Project ${projects.size + 1}",
+                                        items = selectedMedia
+                                    ) {
+                                        currentRoute = AppRoute.EDITOR
+                                    }
                                 }
                             }
                         )

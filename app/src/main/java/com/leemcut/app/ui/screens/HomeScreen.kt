@@ -215,7 +215,7 @@ fun HomeScreen(
                     Surface(
                         onClick = {
                             runCatching {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://leemcut.vercel.app/support"))
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://leemcut.vercel.app/support.html"))
                                 context.startActivity(intent)
                             }
                         },
@@ -385,9 +385,9 @@ private fun EditHomeTab(
             }
         }
 
-        // Quick tools grid (not working yet)
+        // Quick tools grid
         item {
-            val context = androidx.compose.ui.platform.LocalContext.current
+            var showTeleprompter by remember { mutableStateOf(false) }
             Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 listOf(
                     listOf("Auto cut", "Captions", "Remove BG"),
@@ -399,15 +399,38 @@ private fun EditHomeTab(
                     ) {
                         row.forEach { name ->
                             androidx.compose.material3.OutlinedButton(
-                                onClick = { android.widget.Toast.makeText(context, "$name: coming soon", android.widget.Toast.LENGTH_SHORT).show() },
+                                onClick = {
+                                    when (name) {
+                                        "Teleprompter" -> showTeleprompter = true
+                                        else -> onNewProject()
+                                    }
+                                },
                                 modifier = Modifier.weight(1f),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp, horizontal = 4.dp)
                             ) {
-                                Text("$name\nSoon", fontSize = 10.sp, color = LeemColors.TextMuted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                Text(name, fontSize = 11.sp, color = LeemColors.TextPrimary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             }
                         }
                     }
                 }
+            }
+            if (showTeleprompter) {
+                var scriptText by remember { mutableStateOf("Welcome to LeemCut!\nSpeak clearly and look at the camera.\nYour free, watermark-free video editor.") }
+                AlertDialog(
+                    onDismissRequest = { showTeleprompter = false },
+                    title = { Text("Teleprompter", color = LeemColors.TextPrimary) },
+                    text = {
+                        OutlinedTextField(
+                            value = scriptText,
+                            onValueChange = { scriptText = it },
+                            modifier = Modifier.fillMaxWidth().height(160.dp),
+                            label = { Text("Script") }
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showTeleprompter = false }) { Text("Done", color = LeemColors.Mint) }
+                    }
+                )
             }
         }
 

@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
@@ -23,7 +24,7 @@ data class DeviceMediaItem(
 
 class MediaRepository(private val context: Context) {
 
-    suspend fun loadAllMedia(limit: Int = 180): List<DeviceMediaItem> = withContext(Dispatchers.IO) {
+    suspend fun loadAllMedia(limit: Int = Int.MAX_VALUE): List<DeviceMediaItem> = withContext(Dispatchers.IO) {
         val items = mutableListOf<DeviceMediaItem>()
         items.addAll(queryVideos(limit / 2))
         items.addAll(queryImages(limit / 2))
@@ -130,10 +131,28 @@ class MediaRepository(private val context: Context) {
         }.getOrNull()
     }
 
+    /** Loads a photo no larger than needed for the preview, the right way up. */
     suspend fun loadImagePreview(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
         runCatching {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream)
+            val max = 2048
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                    val longest = maxOf(info.size.width, info.size.height)
+                    if (longest > max) {
+                        decoder.setTargetSize(
+                            (info.size.width * max / longest).coerceAtLeast(1),
+                            (info.size.height * max / longest).coerceAtLeast(1)
+                        )
+                    }
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+            } else {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                var sample = 1
+                while (maxOf(bounds.outWidth, bounds.outHeight) / sample > max) sample *= 2
+                val options = BitmapFactory.Options().apply { inSampleSize = sample }
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
             }
         }.getOrNull()
     }

@@ -279,7 +279,8 @@ private fun AssetCard(
     onTap: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val cache = remember { RemoteAssetCache(androidx.compose.ui.platform.LocalContext.current) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val cache = remember(context) { RemoteAssetCache(context) }
 
     val bitmap by androidx.compose.runtime.produceState<Bitmap?>(
         initialValue = null,

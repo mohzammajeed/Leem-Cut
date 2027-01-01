@@ -96,6 +96,59 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun createFromTemplateWithMedia(
+        template: TemplateItem,
+        items: List<com.leemcut.app.data.DeviceMediaItem>,
+        onCreated: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            var cursor = 0L
+            val mainClips = items.map { item ->
+                val dur = item.durationMs.coerceAtLeast(2500L)
+                val clip = TimelineClip(
+                    label = item.name,
+                    uriString = item.uri.toString(),
+                    trackType = TrackType.MAIN_VIDEO,
+                    startMs = cursor,
+                    durationMs = dur,
+                    sourceTrimEndMs = dur,
+                    filter = template.filter,
+                    effect = template.effect,
+                    speedCurve = template.speedCurve
+                )
+                cursor += dur
+                clip
+            }
+            val textClip = TimelineClip(
+                label = "Title",
+                trackType = TrackType.TEXT,
+                startMs = 200L,
+                durationMs = (cursor - 400L).coerceAtLeast(1500L),
+                textContent = template.title,
+                textColorHex = 0xFFFFFFFF,
+                textSizeSp = 28f
+            )
+            val baseProject = repository.createProject(
+                name = template.title,
+                aspectRatio = template.aspectRatio
+            )
+            val updated = baseProject.copy(
+                thumbnailColorHex = template.accentColorHex,
+                tracks = baseProject.tracks.map { track ->
+                    when (track.type) {
+                        TrackType.MAIN_VIDEO -> track.copy(clips = mainClips)
+                        TrackType.TEXT -> track.copy(clips = listOf(textClip))
+                        else -> track
+                    }
+                }
+            )
+            repository.saveProject(updated)
+            refreshProjects()
+            openProject(updated)
+            onCreated(updated.id)
+        }
+    }
+
     fun createProjectWithMedia(
         name: String,
         items: List<com.leemcut.app.data.DeviceMediaItem>,
@@ -293,6 +346,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 startMs = _uiState.value.playheadMs,
                 durationMs = 3000L,
                 textContent = clean,
+                posY = 0.35f,
                 textColorHex = colorHex,
                 textSizeSp = sizeSp
             )
@@ -305,6 +359,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun selectOverlay(id: String) {
+        val clip = _uiState.value.project?.tracks?.flatMap { it.clips }?.firstOrNull { it.id == id } ?: return
+        _uiState.update { it.copy(selectedTrackType = clip.trackType, selectedClipId = id) }
+    }
+
     fun addStickerClip(glyph: String) {
         mutateProject { project ->
             val newClip = TimelineClip(
@@ -312,7 +371,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 trackType = TrackType.STICKER,
                 startMs = _uiState.value.playheadMs,
                 durationMs = 3000L,
-                stickerGlyph = glyph
+                stickerGlyph = glyph,
+                posX = 0.3f,
+                posY = -0.35f
             )
             _uiState.update { it.copy(selectedTrackType = TrackType.STICKER, selectedClipId = newClip.id) }
             project.copy(
@@ -488,6 +549,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             trackType = TrackType.AUDIO,
             startMs = clip.startMs,
             durationMs = clip.durationMs,
+            sourceTrimStartMs = clip.sourceTrimStartMs,
+            sourceTrimEndMs = clip.sourceTrimEndMs,
+            speed = clip.speed,
+            volume = clip.volume,
             textFontKey = "extracted"
         )
         mutateProject { project ->

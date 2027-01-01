@@ -1,5 +1,6 @@
 package com.leemcut.app.ui.components
 
+import androidx.compose.runtime.collectAsState
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -330,8 +331,10 @@ fun EditorToolPanel(
                 }
 
                 EditorToolTab.TEXT -> {
-                    var input by remember { mutableStateOf("") }
-                    var textColor by remember { mutableStateOf(0xFFFFFFFFL) }
+                    val ui by viewModel.uiState.collectAsState()
+                    val selected = ui.selectedClip?.takeIf { it.trackType == com.leemcut.app.data.TrackType.TEXT }
+                    var input by remember(selected?.id) { mutableStateOf(selected?.textContent ?: "") }
+                    var textColor by remember(selected?.id) { mutableStateOf(selected?.textColorHex ?: 0xFFFFFFFFL) }
                     val palette = listOf(0xFFFFFFFFL, 0xFF16F2B3L, 0xFF38BDF8L, 0xFFFBBF24L, 0xFFFB7185L, 0xFFA78BFAL)
                     OutlinedTextField(
                         value = input,
@@ -363,12 +366,21 @@ fun EditorToolPanel(
                         }
                         Button(
                             onClick = {
-                                viewModel.addTextClip(input.ifBlank { "LeemCut" }, colorHex = textColor)
-                                input = ""
+                                viewModel.addTextClip(input.ifBlank { "Text" }, colorHex = textColor)
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = LeemColors.Mint, contentColor = Color(0xFF042219))
                         ) {
                             Text("Add Text", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (selected != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                if (input.isNotBlank()) viewModel.updateSelectedClip {
+                                    it.copy(textContent = input.trim(), label = input.trim().take(18), textColorHex = textColor)
+                                }
+                            }) { Text("Save changes") }
+                            Button(onClick = { viewModel.deleteSelectedClip() }) { Text("Delete") }
                         }
                     }
                 }
@@ -404,6 +416,19 @@ fun EditorToolPanel(
                     }
                     Button(onClick = { musicPicker.launch(arrayOf("audio/*")) }) {
                         Text("🎵 Add music from phone")
+                    }
+                    if (selectedClip != null) {
+                        Spacer(Modifier.height(8.dp))
+                        LabeledSlider(
+                            "Clip Volume",
+                            if (selectedClip.isMuted) 0f else selectedClip.volume,
+                            0f..2f,
+                            if (selectedClip.isMuted) "Muted" else "${(selectedClip.volume * 100).toInt()}%"
+                        ) { newVol ->
+                            viewModel.updateSelectedClip {
+                                it.copy(volume = newVol, isMuted = newVol <= 0.01f)
+                            }
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("On-Demand Audio Packs (cached locally)", style = MaterialTheme.typography.labelMedium, color = LeemColors.TextMuted)

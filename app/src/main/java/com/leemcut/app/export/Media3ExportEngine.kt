@@ -15,6 +15,8 @@ import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.ChannelMixingAudioProcessor
+import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.OverlayEffect
@@ -38,6 +40,8 @@ import com.leemcut.app.data.TrackType
 import com.leemcut.app.data.TransitionType
 import com.leemcut.app.gl.ColorGradeGlEffect
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 data class ExportConfig(
     val resolutionHeight: Int = 1080, // 480, 720, 1080, 2160
@@ -55,6 +59,10 @@ data class ExportConfig(
 @UnstableApi
 class Media3ExportEngine(private val context: Context) {
 
+    private companion object {
+        const val SAMPLE_RATE = 44100
+    }
+
     private var activeTransformer: Transformer? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var progressRunnable: Runnable? = null
@@ -68,6 +76,7 @@ class Media3ExportEngine(private val context: Context) {
         onError: (String) -> Unit
     ) {
         try {
+            var isFallbackRetry = false
             val mainClips = project.tracks
                 .firstOrNull { it.type == TrackType.MAIN_VIDEO }
                 ?.clips
@@ -91,37 +100,27 @@ class Media3ExportEngine(private val context: Context) {
                 .filter { !it.isHidden && (it.type == TrackType.TEXT || it.type == TrackType.STICKER) }
                 .flatMap { it.clips }
 
-            val extracted = project.tracks
-                .filter { it.type == TrackType.AUDIO && !it.isMuted }
-                .flatMap { it.clips }
-                .filter { it.textFontKey == "extracted" && !it.isMuted }
-            val exportClips = mainClips.map { c ->
-                if (c.isMuted && extracted.any { it.uriString == c.uriString && it.startMs == c.startMs }) c.copy(isMuted = false) else c
-            }
-
-            val editedItems = exportClips.mapNotNull { clip -> buildEditedItem(clip, overlayItems, targetW, targetH, config) }
-            if (editedItems.isEmpty()) {
-                onError("None of the selected clips could be prepared for export.")
+            val prepared = mainClips.map { it to buildEditedItem(it, overlayItems, targetW, targetH, config) }
+            prepared.firstOrNull { it.second == null }?.let {
+                onError("Could not prepare \"${it.first.label}\". Remove it or add it again.")
                 return
             }
+            val sequences = mutableListOf(EditedMediaItemSequence(prepared.map { it.second!! }))
 
-            val sequence = EditedMediaItemSequence(editedItems)
-            // Music the user picked from the phone: loops under the video and ends with it.
-            val music = project.tracks
+            // Every audio clip (music, voiceover, sound effects, extracted sound) gets its own
+            // sequence, delayed to its place on the timeline, and Transformer mixes them.
+            val totalMs = mainClips.maxOf { it.startMs + it.durationMs }
+            project.tracks
                 .filter { it.type == TrackType.AUDIO && !it.isMuted }
                 .flatMap { it.clips }
-                .firstOrNull { it.textFontKey == "music" && !it.isMuted && !it.uriString.isNullOrBlank() }
-            val sequences = mutableListOf(sequence)
-            if (music != null) {
-                val musicItem = EditedMediaItem.Builder(MediaItem.fromUri(Uri.parse(music.uriString)))
-                    .setRemoveVideo(true)
-                    .build()
-                sequences.add(EditedMediaItemSequence(listOf(musicItem), true))
-            }
-            val composition = Composition.Builder(sequences)
+                .filter { !it.isMuted && !it.uriString.isNullOrBlank() && it.startMs < totalMs }
+                .forEach { sequences.add(buildAudioSequence(it, totalMs)) }
+
+            fun newComposition() = Composition.Builder(sequences.toList())
                 // Keeps sound working when some clips are photos, muted or silent.
                 .experimentalSetForceAudioTrack(true)
                 .build()
+            val composition = newComposition()
 
             val transformer = Transformer.Builder(context)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
@@ -146,9 +145,32 @@ class Media3ExportEngine(private val context: Context) {
                         exportResult: ExportResult,
                         exportException: ExportException
                     ) {
+                        val msg = exportException.message ?: ""
+                        if (msg.contains("Video frame processing", ignoreCase = true) && !isFallbackRetry) {
+                            isFallbackRetry = true
+                            stopPolling()
+                            // Retry once at a lower size, keeping every edit the user made.
+                            runCatching {
+                                val (w, h) = computeDimensions(
+                                    project.aspectRatio, project.customWidth, project.customHeight,
+                                    config.resolutionHeight.coerceAtMost(720)
+                                )
+                                val items = mainClips.map { buildEditedItem(it, overlayItems, w, h, config)!! }
+                                sequences[0] = EditedMediaItemSequence(items)
+                                val retryTransformer = Transformer.Builder(context)
+                                    .setVideoMimeType(MimeTypes.VIDEO_H264)
+                                    .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                                    .addListener(this)
+                                    .build()
+                                activeTransformer = retryTransformer
+                                retryTransformer.start(newComposition(), outputFile.absolutePath)
+                                startPolling(retryTransformer, onProgress)
+                                return
+                            }
+                        }
                         stopPolling()
                         stopForegroundService()
-                        onError(exportException.message ?: "Export failed. Please try again.")
+                        onError(msg.ifBlank { "Export failed. Please try again." })
                     }
                 })
                 .build()
@@ -164,9 +186,28 @@ class Media3ExportEngine(private val context: Context) {
         }
     }
 
-    /** Puts a copy in Movies/LeemCut so it shows in the gallery (Android 10+). */
+    /** Puts a copy in Movies/LeemCut so it shows in the gallery (Android 8+). */
+    @Suppress("DEPRECATION")
     private fun saveToGallery(file: File): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return try {
+                val moviesDir = android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_MOVIES
+                )
+                val outDir = File(moviesDir, "LeemCut").apply { mkdirs() }
+                val dest = File(outDir, file.name)
+                file.inputStream().use { input -> dest.outputStream().use { output -> input.copyTo(output) } }
+                android.media.MediaScannerConnection.scanFile(
+                    context,
+                    arrayOf(dest.absolutePath),
+                    arrayOf("video/mp4"),
+                    null
+                )
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
         val resolver = context.contentResolver
         var target: Uri? = null
         return try {
@@ -310,20 +351,89 @@ class Media3ExportEngine(private val context: Context) {
                 videoEffects.add(OverlayEffect(ImmutableList.of(overlay)))
             }
 
-            val audioProcessors = mutableListOf<AudioProcessor>()
-            if (clip.speed != 1f && clip.speed in 0.25f..4f) {
-                audioProcessors.add(SonicAudioProcessor().apply { setSpeed(clip.speed) })
-            }
+            val audioProcessors = audioProcessors(clip.speed, clip.volume)
 
             val itemBuilder = EditedMediaItem.Builder(mediaItem)
                 .setRemoveAudio(clip.isMuted)
                 .setEffects(Effects(audioProcessors, videoEffects))
             if (isImage) {
                 itemBuilder.setDurationUs(clip.durationMs.coerceAtLeast(1000L) * 1000L)
-                itemBuilder.setFrameRate(config.fps.toFloat())
+                itemBuilder.setFrameRate(config.fps)
             }
             itemBuilder.build()
         }.getOrNull()
+    }
+
+    /** Same sample rate and channel count for every input, so they can be mixed. */
+    private fun audioProcessors(speed: Float, volume: Float): List<AudioProcessor> {
+        val sonic = SonicAudioProcessor().apply {
+            if (speed != 1f && speed in 0.25f..4f) setSpeed(speed)
+            setOutputSampleRateHz(SAMPLE_RATE)
+        }
+        val v = volume.coerceIn(0f, 2f)
+        val mixer = ChannelMixingAudioProcessor().apply {
+            putChannelMixingMatrix(ChannelMixingMatrix.create(1, 2).scaleBy(v))
+            putChannelMixingMatrix(ChannelMixingMatrix.create(2, 2).scaleBy(v))
+            // 5.1 sound: front left/right, centre and rear folded into stereo.
+            putChannelMixingMatrix(
+                ChannelMixingMatrix(6, 2, floatArrayOf(
+                    1f, 0f, 0f, 1f, .7f, .7f, 0f, 0f, .7f, 0f, 0f, .7f
+                )).scaleBy(v)
+            )
+        }
+        return listOf(sonic, mixer)
+    }
+
+    private fun buildAudioSequence(
+        clip: com.leemcut.app.data.TimelineClip,
+        totalMs: Long
+    ): EditedMediaItemSequence {
+        val isMusic = clip.textFontKey == "music"
+        val start = clip.sourceTrimStartMs.coerceAtLeast(0L)
+        val speed = if (clip.speed in 0.25f..4f) clip.speed else 1f
+        val media = MediaItem.Builder().setUri(Uri.parse(clip.uriString))
+        if (!isMusic) {
+            val length = clip.durationMs.coerceAtMost(totalMs - clip.startMs).coerceAtLeast(100L)
+            var end = start + (length * speed).toLong()
+            if (clip.sourceTrimEndMs > start) end = end.coerceAtMost(clip.sourceTrimEndMs)
+            media.setClippingConfiguration(
+                MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(start)
+                    .setEndPositionMs(end)
+                    .build()
+            )
+        }
+        val item = EditedMediaItem.Builder(media.build())
+            .setRemoveVideo(true)
+            .setEffects(Effects(audioProcessors(speed, clip.volume), emptyList()))
+            .build()
+        val items = mutableListOf(item)
+        if (!isMusic && clip.startMs > 0L) items.add(0, silence(clip.startMs))
+        // Music loops under the whole video and ends with it.
+        return EditedMediaItemSequence(items, isMusic)
+    }
+
+    /** A silent WAV file, used to delay an audio clip (Media3 1.4 has no gap item). */
+    private fun silence(durationMs: Long): EditedMediaItem {
+        val dataSize = (durationMs * SAMPLE_RATE / 1000L).toInt() * 4
+        val file = File(context.cacheDir, "exports/silence_$durationMs.wav")
+        val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+            .put("RIFF".toByteArray()).putInt(36 + dataSize).put("WAVEfmt ".toByteArray())
+            .putInt(16).putShort(1).putShort(2).putInt(SAMPLE_RATE).putInt(SAMPLE_RATE * 4)
+            .putShort(4).putShort(16).put("data".toByteArray()).putInt(dataSize)
+        file.outputStream().use { out ->
+            out.write(header.array())
+            val zeros = ByteArray(8192)
+            var left = dataSize
+            while (left > 0) {
+                val n = minOf(left, zeros.size)
+                out.write(zeros, 0, n)
+                left -= n
+            }
+        }
+        return EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(file)))
+            .setEffects(Effects(audioProcessors(1f, 1f), emptyList()))
+            .build()
     }
 
     private fun startPolling(transformer: Transformer, onProgress: (Int) -> Unit) {

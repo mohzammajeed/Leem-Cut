@@ -9,7 +9,7 @@ No Pro. No Subscription. No Watermark. No Ads.
   - Hindi (`हिन्दी`) — `Noto Sans Devanagari`
   - Bengali (`বাংলা`) — `Noto Sans Bengali`
   - English — System Sans-Serif
-- **Home Screen**: New Project, auto-saved Drafts, Trending Templates + Search, Projects list (rename, duplicate, delete), and external-only "Support us" link (`https://leemcut.vercel.app/donate`).
+- **Home Screen**: New Project, auto-saved Drafts, Trending Templates + Search, Projects list (rename, duplicate, delete), and external-only "Support us" link (`https://leemcut.vercel.app/support`).
 - **Multi-Track Timeline Editor**: Main Video, Overlay, Text, Stickers, Effects, Adjustment Layers, Audio.
 - **Timeline Tools**: Split, Duplicate, Delete, Reverse, Freeze Frame, Extract Audio, Mute/Unmute, Undo/Redo (50 steps), Zoom, Magnetic Timeline, Snap.
 - **Speed**: 0.25x–4x slider + Speed Curve presets (Normal, Montage, Hero, Bullet, Jump Cut, Flash In, Flash Out).

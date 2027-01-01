@@ -431,34 +431,21 @@ fun EditorScreen(
                     }
                 }
 
-                // Text overlays rendered in the selected language font
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    activeTextClips.forEach { t ->
-                        Text(
-                            text = t.textContent,
-                            fontSize = t.textSizeSp.coerceIn(14f, 34f).sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(t.textColorHex)
+                val p = project
+                val custom = p.aspectRatio == com.leemcut.app.data.AspectRatioPreset.CUSTOM
+                val ratio = if (custom) p.customWidth.coerceAtLeast(320) / p.customHeight.coerceAtLeast(320).toFloat()
+                else p.aspectRatio.ratioWidth / p.aspectRatio.ratioHeight.toFloat()
+                com.leemcut.app.ui.components.OverlayLayer(
+                    items = activeTextClips + activeStickers,
+                    frameRatio = ratio,
+                    onSelect = { viewModel.selectOverlay(it) },
+                    onChange = { c ->
+                        viewModel.updateTransform(
+                            posX = c.posX, posY = c.posY, scale = c.scale, rotationDeg = c.rotationDeg
                         )
-                    }
-                }
-
-                // Sticker overlays
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    activeStickers.forEach { s ->
-                        Text(text = s.stickerGlyph, fontSize = 26.sp)
-                    }
-                }
+                    },
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
         }
 
@@ -692,18 +679,30 @@ fun EditorScreen(
                     )
                 }
             }
-            // Planned tools: visible so the layout is complete, clearly marked as not working yet.
+            // Additional quick tools mapped to editor panels
             items(listOf("Overlay", "Captions", "Voiceover", "Cutout", "Chroma key", "Crop", "Stabilize", "Background", "AI tools")) { name ->
                 Column(
                     modifier = Modifier
-                        .clickable { Toast.makeText(context, "$name: coming soon", Toast.LENGTH_SHORT).show() }
+                        .clickable {
+                            val tab = when (name) {
+                                "Overlay" -> EditorToolTab.STICKER
+                                "Captions" -> EditorToolTab.TEXT
+                                "Voiceover" -> EditorToolTab.AUDIO
+                                "Cutout", "Crop" -> EditorToolTab.TRANSFORM
+                                "Chroma key" -> EditorToolTab.FILTER
+                                "Stabilize" -> EditorToolTab.EFFECT
+                                "Background" -> EditorToolTab.RATIO
+                                "AI tools" -> EditorToolTab.ADJUST
+                                else -> EditorToolTab.EDIT
+                            }
+                            viewModel.setActiveTool(tab)
+                        }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = name, tint = LeemColors.TextMuted, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.AutoAwesome, contentDescription = name, tint = LeemColors.TextPrimary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.height(2.dp))
                     Text(name, fontSize = 10.sp, color = LeemColors.TextMuted)
-                    Text("Soon", fontSize = 8.sp, color = LeemColors.Amber)
                 }
             }
         }
